@@ -1,0 +1,11 @@
+请在此目录放置以下图标文件：
+- home.png (首页图标)
+- home-active.png (首页选中图标)
+- device.png (设备图标)
+- device-active.png (设备选中图标)
+- alert.png (告警图标)
+- alert-active.png (告警选中图标)
+- history.png (历史图标)
+- history-active.png (历史选中图标)
+
+图标建议尺寸：81x81 像素

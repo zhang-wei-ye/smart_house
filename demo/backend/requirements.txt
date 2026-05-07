@@ -1,0 +1,37 @@
+# FastAPI
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.6.0
+pydantic-settings>=2.1.0
+
+# Database
+sqlalchemy>=2.0.25
+pymysql>=1.1.0
+aiomysql>=0.2.0
+alembic>=1.13.0
+redis>=5.0.0
+
+# Scheduler
+apscheduler>=3.10.0
+
+# Data
+pandas>=2.0.0
+openpyxl>=3.1.0
+numpy>=1.24.0
+
+# YOLOv5s
+ultralytics>=8.1.0
+opencv-python>=4.9.0
+pillow>=10.0.0
+
+# Test
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+httpx>=0.26.0
+
+# Utils
+python-multipart>=0.0.9
+aiofiles>=23.2.0
+
+# Serial
+pyserial>=3.5

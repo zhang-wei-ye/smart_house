@@ -1,0 +1,24 @@
+{
+  "pages": [
+    { "path": "pages/index/index", "style": { "navigationBarTitleText": "智慧大棚" } },
+    { "path": "pages/devices/devices", "style": { "navigationBarTitleText": "设备控制" } },
+    { "path": "pages/alerts/alerts", "style": { "navigationBarTitleText": "告警通知" } },
+    { "path": "pages/history/history", "style": { "navigationBarTitleText": "历史数据" } }
+  ],
+  "lazyCodeLoading": "requiredComponents",
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#07c160",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "监控", "iconPath": "static/home.png", "selectedIconPath": "static/home-active.png" },
+      { "pagePath": "pages/devices/devices", "text": "设备", "iconPath": "static/device.png", "selectedIconPath": "static/device-active.png" },
+      { "pagePath": "pages/alerts/alerts", "text": "告警", "iconPath": "static/alert.png", "selectedIconPath": "static/alert-active.png" },
+      { "pagePath": "pages/history/history", "text": "历史", "iconPath": "static/history.png", "selectedIconPath": "static/history-active.png" }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#fff",
+    "backgroundColor": "#f5f5f5"
+  }
+}
