@@ -26,29 +26,8 @@
 </template>
 
 <script>
-import api from '@/utils/api'
+import api, { auth } from '@/utils/api'
 import { formatDateTime } from '@/utils/format'
-
-const DEBUG_ENDPOINT = 'http://127.0.0.1:7280/ingest/8c3142ac-bef7-4a34-98ca-44383237a715'
-const DEBUG_SESSION_ID = '12aada'
-
-const debugLog = (hypothesisId, location, message, data = {}, runId = 'initial') => {
-  // #region agent log
-  try {
-    const sender = (typeof wx !== 'undefined' && wx.request) ? wx.request : (typeof uni !== 'undefined' ? uni.request : null)
-    if (!sender) return
-    sender({
-      url: DEBUG_ENDPOINT,
-      method: 'POST',
-      timeout: 5000,
-      header: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': DEBUG_SESSION_ID },
-      data: { sessionId: DEBUG_SESSION_ID, runId, hypothesisId, location, message, data, timestamp: Date.now() },
-      success: () => {},
-      fail: () => {}
-    })
-  } catch (_) {}
-  // #endregion
-}
 
 export default {
   data() {
@@ -57,16 +36,19 @@ export default {
     return { startDate: yesterday, endDate: today, historyData: [] }
   },
   onLoad() {
-    // #region agent log
-    debugLog('H3', 'src/pages/history/history.vue:onLoad', 'history page onLoad', {
-      startDate: this.startDate, endDate: this.endDate
-    })
-    // #endregion
+    if (!auth.isLoggedIn()) {
+      uni.reLaunch({ url: '/pages/login/login' })
+      return
+    }
     this.fetchData()
+  },
+  onShow() {
+    if (!auth.isLoggedIn()) {
+      uni.reLaunch({ url: '/pages/login/login' })
+    }
   },
   methods: {
     async fetchData() {
-      const startedAt = Date.now()
       const params = {
         start_time: this.startDate + 'T00:00:00',
         end_time: this.endDate + 'T23:59:59',
@@ -78,16 +60,7 @@ export default {
           ...d,
           timestamp: formatDateTime(d.timestamp)
         }))
-      } catch (e) {
-        // #region agent log
-        debugLog('H3', 'src/pages/history/history.vue:fetchData.catch', 'history fetchData catch', {
-          durationMs: Date.now() - startedAt,
-          statusCode: e?.statusCode || 0,
-          detail: e?.detail || '',
-          errMsg: e?.errMsg || ''
-        })
-        // #endregion
-      }
+      } catch (e) {}
     }
   }
 }

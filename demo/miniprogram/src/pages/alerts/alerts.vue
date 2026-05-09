@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import api from '@/utils/api'
+import api, { auth } from '@/utils/api'
 import { formatDateTime } from '@/utils/format'
 
 export default {
@@ -28,8 +28,18 @@ export default {
       refreshTimer: null
     }
   },
-  onLoad() { this.fetchAlerts() },
+  onLoad() {
+    if (!auth.isLoggedIn()) {
+      uni.reLaunch({ url: '/pages/login/login' })
+      return
+    }
+    this.fetchAlerts()
+  },
   onShow() {
+    if (!auth.isLoggedIn()) {
+      uni.reLaunch({ url: '/pages/login/login' })
+      return
+    }
     this.fetchAlerts()
     this.startAutoRefresh()
   },

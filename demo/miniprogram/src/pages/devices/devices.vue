@@ -14,7 +14,7 @@
 </template>
 
 <script>
-import api from '@/utils/api'
+import api, { auth } from '@/utils/api'
 
 export default {
   data() {
@@ -29,7 +29,18 @@ export default {
       ]
     }
   },
-  onLoad() { this.fetchStatus() },
+  onLoad() {
+    if (!auth.isLoggedIn()) {
+      uni.reLaunch({ url: '/pages/login/login' })
+      return
+    }
+    this.fetchStatus()
+  },
+  onShow() {
+    if (!auth.isLoggedIn()) {
+      uni.reLaunch({ url: '/pages/login/login' })
+    }
+  },
   methods: {
     async fetchStatus() {
       try {

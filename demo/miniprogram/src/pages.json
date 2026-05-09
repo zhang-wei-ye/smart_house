@@ -3,7 +3,8 @@
     { "path": "pages/index/index", "style": { "navigationBarTitleText": "智慧大棚" } },
     { "path": "pages/devices/devices", "style": { "navigationBarTitleText": "设备控制" } },
     { "path": "pages/alerts/alerts", "style": { "navigationBarTitleText": "告警通知" } },
-    { "path": "pages/history/history", "style": { "navigationBarTitleText": "历史数据" } }
+    { "path": "pages/history/history", "style": { "navigationBarTitleText": "历史数据" } },
+    { "path": "pages/login/login", "style": { "navigationBarTitleText": "登录", "navigationStyle": "custom" } }
   ],
   "lazyCodeLoading": "requiredComponents",
   "tabBar": {

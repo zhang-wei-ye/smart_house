@@ -4,14 +4,20 @@
     <view class="header-card">
       <view class="header-left">
         <text class="greenhouse-icon">🏡</text>
-        <text class="greenhouse-name">智慧大棚</text>
-        <view class="online-tag">
-          <text class="tag-dot"></text>
-          <text class="tag-text">在线</text>
+        <view class="header-meta">
+          <text class="greenhouse-name">智慧大棚</text>
+          <view class="user-row">
+            <text class="user-name" v-if="userName">👤 {{ userName }}</text>
+            <view class="online-tag">
+              <text class="tag-dot"></text>
+              <text class="tag-text">在线</text>
+            </view>
+          </view>
         </view>
       </view>
       <view class="header-right">
         <text class="update-time">🕐 {{ lastUpdate }}</text>
+        <text class="logout-btn" @tap="handleLogout">退出</text>
       </view>
     </view>
 
@@ -95,7 +101,7 @@
 </template>
 
 <script>
-import api from '@/utils/api'
+import api, { auth } from '@/utils/api'
 import { formatDateTime } from '@/utils/format'
 
 export default {
@@ -106,6 +112,7 @@ export default {
       refreshTimer: null,
       pollingActive: false,
       refreshIntervalMs: 15000,
+      userName: '',
       thresholdRanges: {
         temperature: { min: 18, max: 32 },
         humidity: { min: 50, max: 80 },
@@ -123,10 +130,20 @@ export default {
     }
   },
   onLoad() {
+    if (!auth.isLoggedIn()) {
+      uni.reLaunch({ url: '/pages/login/login' })
+      return
+    }
+    this.loadUser()
     this.fetchData()
     this.startAutoRefresh()
   },
   onShow() {
+    if (!auth.isLoggedIn()) {
+      uni.reLaunch({ url: '/pages/login/login' })
+      return
+    }
+    this.loadUser()
     this.startAutoRefresh()
   },
   onHide() {
@@ -137,30 +154,31 @@ export default {
   },
   onPullDownRefresh() { this.fetchData().finally(() => uni.stopPullDownRefresh()) },
   methods: {
+    loadUser() {
+      const user = auth.getStoredUser()
+      this.userName = user?.username || ''
+    },
+    handleLogout() {
+      uni.showModal({
+        title: '退出登录',
+        content: '确定要退出当前账号吗？',
+        confirmText: '退出',
+        confirmColor: '#f56c6c',
+        success: (res) => {
+          if (!res.confirm) return
+          this.stopAutoRefresh()
+          auth.logout()
+        }
+      })
+    },
     async fetchData() {
       const now = new Date()
       try {
         const res = await api.getCurrentEnvironment()
         this.envData = res.data
       } catch (e) {
-        // #region agent log
-        try {
-          const sender = (typeof wx !== 'undefined' && wx.request) ? wx.request : (typeof uni !== 'undefined' ? uni.request : null)
-          if (sender) sender({
-            url: 'http://127.0.0.1:7280/ingest/8c3142ac-bef7-4a34-98ca-44383237a715',
-            method: 'POST', timeout: 5000,
-            header: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': '12aada' },
-            data: { sessionId: '12aada', runId: 'initial', hypothesisId: 'H6',
-              location: 'src/pages/index/index.vue:fetchData.catch',
-              message: 'index getCurrentEnvironment fail',
-              data: { statusCode: e?.statusCode || 0, errMsg: e?.errMsg || '', detail: e?.detail || '' },
-              timestamp: Date.now() },
-            success: () => {}, fail: () => {}
-          })
-        } catch (_) {}
-        // #endregion
+        // 网络/鉴权失败由 api 层统一处理（401 会自动跳登录页）
       } finally {
-        // 无论成功失败都更新时间，便于观察轮询是否持续运行
         this.lastUpdate = formatDateTime(now)
       }
     },
@@ -240,17 +258,25 @@ export default {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 24rpx; box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.05);
 }
-.header-left { display: flex; align-items: center; gap: 16rpx; }
+.header-left { display: flex; align-items: center; gap: 16rpx; flex: 1; min-width: 0; }
+.header-meta { display: flex; flex-direction: column; gap: 6rpx; min-width: 0; }
 .greenhouse-icon { font-size: 48rpx; }
-.greenhouse-name { font-size: 36rpx; font-weight: bold; color: #303133; }
+.greenhouse-name { font-size: 32rpx; font-weight: bold; color: #303133; }
+.user-row { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
+.user-name { font-size: 22rpx; color: #606266; max-width: 220rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .online-tag { 
   display: flex; align-items: center; gap: 8rpx;
-  background: #f0f9eb; padding: 8rpx 16rpx; border-radius: 20rpx;
+  background: #f0f9eb; padding: 4rpx 14rpx; border-radius: 20rpx;
 }
 .tag-dot { width: 12rpx; height: 12rpx; background: #67c23a; border-radius: 50%; }
 .tag-text { font-size: 22rpx; color: #67c23a; }
-.header-right { display: flex; align-items: center; }
-.update-time { font-size: 24rpx; color: #909399; }
+.header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10rpx; flex-shrink: 0; }
+.update-time { font-size: 22rpx; color: #909399; }
+.logout-btn {
+  font-size: 22rpx; color: #f56c6c;
+  background: #fef0f0; padding: 6rpx 18rpx; border-radius: 16rpx;
+}
+.logout-btn:active { background: #fde2e2; }
 
 /* 环境数据卡片 */
 .env-card { 
